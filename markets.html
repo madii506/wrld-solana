@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="Every WRLD market live: tokenized stocks, indexes, gold, the euro and crypto on Solana, priced by Jupiter.">
+<meta name="theme-color" content="#04181c">
+<meta property="og:title" content="WRLD — Markets">
+<meta property="og:description" content="Every WRLD market live: tokenized stocks, indexes, gold, the euro and crypto on Solana, priced by Jupiter.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/w.css?v=6">
+</head>
+<body>
+<nav class="nav solid" aria-label="Main" data-page="/markets" data-solid="1"></nav>
+
+<header class="page-head"><div class="wrap">
+  <div class="eyebrow rv">Markets</div>
+  <h1 class="rv" style="--i:1">Every market.<br>Every hour.</h1>
+  <p class="lede rv" style="--i:2">Seventeen of the world's assets as Solana tokens: stocks, indexes, gold, silver, the euro and crypto. Live prices from Jupiter, home exchange open or shut, and one click to trade any of them on Solana.</p>
+</div></header>
+<section class="band" style="padding-top:26px"><div class="wrap">
+  <div class="tbar"><div class="filters" id="mfilters" style="margin:0"></div>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#85a9b3" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg><input id="msearch" type="search" placeholder="Search Apple, gold, BTC…" aria-label="Search markets"></label></div>
+  <div class="upd" id="mstatus" style="margin-bottom:12px"></div>
+  <div style="overflow-x:auto"><table class="table" id="mtable">
+    <thead><tr><th class="hide-m">#</th><th data-k="sym">Market</th><th class="hide-m" data-k="cat">Type</th><th class="hide-m">Home exchange</th><th class="r" data-k="price">Price</th><th class="r" data-k="ch24">24h</th><th class="r hide-m" data-k="liq">Liquidity</th><th class="r hide-m">Since you opened</th><th class="r">Trade</th></tr></thead>
+    <tbody></tbody></table></div>
+  <p class="fine" style="margin-top:18px;max-width:80ch">Prices: Jupiter price API, refreshed every 20 seconds. Liquidity: Jupiter's measure across Solana pools; under $5K is marked thin. “Since you opened” is drawn from the prices this page has read, not from history it doesn't have. xStocks track the share price but trade on Solana around the clock, so outside market hours they can drift from the last close.</p>
+</div></section>
+
+<script src="/assets/js/core.js?v=6"></script>
+<script src="/assets/js/pages.js?v=6"></script>
+<script src="/assets/js/anim.js?v=6"></script>
+</body>
+</html>

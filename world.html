@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="The Earth right now: the sun where it really is, city lights on the night side, every exchange pinned. Drag to turn it.">
+<meta name="theme-color" content="#04181c">
+<meta property="og:title" content="WRLD — World">
+<meta property="og:description" content="The Earth right now: the sun where it really is, city lights on the night side, every exchange pinned. Drag to turn it.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/w.css?v=6">
+</head>
+<body>
+<nav class="nav solid" aria-label="Main" data-page="/world" data-solid="1"></nav>
+
+<main class="worldpage">
+  <canvas class="gl" aria-label="The Earth right now; drag to turn"></canvas>
+  <div class="fl-tags" id="wptags" aria-hidden="true"></div>
+  <div class="wp-panel">
+    <div><div class="eyebrow">World · live</div><h1>The Earth,<br>right now.</h1><p class="lede">The sun where it really is. Green rings are exchanges open this minute. Pick a city or drag the planet.</p></div>
+    <div class="wp-list" id="wplist"></div>
+  </div>
+  <div class="wp-hint"><b>Drag</b> to turn · <b>pick a city</b> to fly there<br><span id="wpsun"></span></div>
+</main>
+
+<script src="/assets/js/core.js?v=6"></script>
+<script type="module">
+import { createGlobe } from '/assets/js/globe.js?v=6';
+const { W, $, esc } = WRLD;
+const tagBox = document.getElementById('wptags');
+const tags = W.EX.map(e => { const el = document.createElement('div'); el.className = 'tg'; el.innerHTML = `<span><i></i>${esc(e.city)}<em></em></span>`; tagBox.appendChild(el); return { lat: e.lat, lon: e.lon, el, e, em: el.querySelector('em') }; });
+const tagTimes = () => tags.forEach(t => { const s = W.state(t.e); t.em.textContent = W.hhmm(s.local); t.el.classList.toggle('open', s.open); });
+tagTimes(); setInterval(tagTimes, 1000);
+const g = createGlobe(document.querySelector('.worldpage canvas'), { mode: 'live', base: '/assets/img/', exchanges: W.EX, isOpen: e => W.state(e).open, sunNow: () => W.sun(), labels: tags,
+  labelFilter: (x, y, w, h) => w < 820 ? (y > 70 && y < h * .5 && x < w - 100) : (x > 440 && x < w - 150 && y > 80 && y < h - 70) });
+const list = $('#wplist');
+function draw() {
+  const now = Date.now();
+  list.innerHTML = W.EX.map(e => { const s = W.state(e, now); return `<button type="button" class="${s.open ? 'open' : ''}" data-k="${e.k}"><i></i><span class="c">${esc(e.city)}<small>${esc(e.name)} · ${s.open ? 'open' : s.lunch ? 'lunch' : 'closed'}</small></span><span class="t">${W.hhmm(s.local)}</span></button>`; }).join('');
+  const sn = W.sun(now); $('#wpsun').textContent = `Sun overhead: ${Math.abs(sn.lat).toFixed(1)}°${sn.lat >= 0 ? 'N' : 'S'} ${Math.abs(sn.lon).toFixed(1)}°${sn.lon >= 0 ? 'E' : 'W'}`;
+}
+list.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const x = W.BYK[b.dataset.k]; g.focus(x.lat, x.lon); g.highlight(x.k); tags.forEach(t => t.el.classList.toggle('cur', t.e.k === x.k)); [...list.children].forEach(c => c.classList.toggle('on', c === b)); });
+draw(); setInterval(draw, 20000);
+</script>
+<script src="/assets/js/anim.js?v=6"></script>
+</body>
+</html>

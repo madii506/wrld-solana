@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="How WRLD works: markets and data, exchange sessions, trading on Solana, privacy status, $WRLD, the brand kit and the risks.">
+<meta name="theme-color" content="#04181c">
+<meta property="og:title" content="WRLD — Docs">
+<meta property="og:description" content="How WRLD works: markets and data, exchange sessions, trading on Solana, privacy status, $WRLD, the brand kit and the risks.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/w.css?v=6">
+</head>
+<body>
+<nav class="nav solid" aria-label="Main" data-page="/docs" data-solid="1"></nav>
+
+<header class="page-head"><div class="wrap">
+  <div class="eyebrow rv">Docs</div>
+  <h1 class="rv" style="--i:1">How WRLD works.</h1>
+  <p class="lede rv" style="--i:2">Everything on the site, where its numbers come from, and what is and isn't live yet.</p>
+</div></header>
+<section class="band" style="padding-top:26px"><div class="wrap docs">
+  <nav class="toc" aria-label="Contents"><a href="#overview" class="on">Overview</a><a href="#markets">Markets &amp; data</a><a href="#sessions">Sessions &amp; hours</a><a href="#trading">Trading on Solana</a><a href="#privacy">Privacy status</a><a href="#token">$WRLD</a><a href="#brand">Brand kit</a><a href="#risks">Risks</a></nav>
+  <div class="doc">
+    <section id="overview"><div class="eyebrow">01</div><h2>Overview</h2><p>WRLD is a front door to the world's markets on Solana. Stocks, indexes, gold, the euro and crypto exist as Solana tokens, and those tokens trade on Solana around the clock, long after the exchanges they track have closed.</p><p>The site shows you three things: which markets exist and what they cost right now, which of the world's exchanges are open this minute, and a one-click swap for each market.</p></section>
+    <section id="markets"><div class="eyebrow">02</div><h2>Markets &amp; data</h2><p>WRLD lists seventeen markets: eight stocks (NVDAx, AAPLx, TSLAx, MSFTx, GOOGLx, AMZNx, METAx, COINx), two indexes (SPYx, QQQx), three metals (GLDx, XAUt0, SLVx), the euro (EURC) and three crypto assets (SOL, cbBTC, ETH). Every mint was checked against Jupiter's verified token list.</p><h3>Where the numbers come from</h3><ul><li>Prices and 24h change: Jupiter's price API (<code>/price/v3</code>), refreshed every 20 seconds.</li><li>Liquidity: Jupiter's liquidity figure across Solana pools. Under $5K is marked thin.</li><li>Network stats (transactions per second, slot, epoch): a public Solana RPC.</li><li>Quotes: Jupiter's quote API, across every pool on Solana.</li></ul><p>When a source doesn't answer, the site shows a dash. It never fills the gap with a made-up number.</p></section>
+    <section id="sessions"><div class="eyebrow">03</div><h2>Sessions &amp; hours</h2><p>Twelve exchanges: New York, Toronto, São Paulo, London, Frankfurt, Johannesburg, Mumbai, Shanghai, Hong Kong, Seoul, Tokyo and Sydney. Each one's regular weekday session is worked out in your browser from the exchange's own time zone, so daylight saving is handled for you. Lunch breaks in Shanghai, Hong Kong and Tokyo are included. Exchange holidays and half days are not.</p><p>The day/night map and the live globe use the real position of the sun, computed from the date and time.</p></section>
+    <section id="trading"><div class="eyebrow">04</div><h2>Trading on Solana</h2><p>Every market has a one-click swap on Solana. You connect your own wallet and sign there. WRLD never sees your keys and never holds funds.</p><p>The Trade page shows a live quote before you sign: what you get, the minimum after slippage, the price impact and the route.</p></section>
+    <section id="privacy"><div class="eyebrow">05</div><h2>Privacy status</h2><p>WRLD's privacy layer is being built and is not live. Until it ships, a swap is a normal public Solana transaction: the address, the tokens, the amounts and the time are visible to anyone. The <a href="/privacy" style="color:var(--cyan)">privacy page</a> has the phases and their status.</p></section>
+    <section id="token"><div class="eyebrow">06</div><h2>$WRLD</h2><p>$WRLD is WRLD's token, launching on Solana. The contract address appears on the home page the moment it exists. Until then there is no official address, and anything claiming to be one isn't.</p></section>
+    <section id="brand"><div class="eyebrow">07</div><h2>Brand kit</h2><p>The W with the sunrise sparkle, and the Earth at night from NASA's own maps, in teal and ice.</p><div class="kit"><a href="/assets/img/logo-512.png" download><img src="/assets/img/logo-512.png" alt="WRLD logo" loading="lazy" style="aspect-ratio:1;object-fit:contain"><span>Logo · PNG 512</span></a><a href="/assets/img/band.jpg" download><img src="/assets/img/band.jpg" alt="WRLD banner art" loading="lazy"><span>Banner art · JPG 2400×800</span></a><a href="/og.jpg" download><img src="/og.jpg" alt="WRLD share image" loading="lazy"><span>Share image · JPG 1200×630</span></a></div></section>
+    <section id="risks"><div class="eyebrow">08</div><h2>Risks</h2><ul><li>Tokenized stocks carry issuer risk, and they can trade away from the underlying share when its exchange is closed.</li><li>Thin pools mean bigger price impact. Check the quote before a large trade.</li><li>Smart contracts can fail. Only trade what you can afford to lose.</li><li>WRLD is independent and not affiliated with Jupiter, xStocks or any company listed.</li><li>Nothing here is financial advice.</li></ul></section>
+  </div>
+</div></section>
+
+<script src="/assets/js/core.js?v=6"></script>
+<script src="/assets/js/pages.js?v=6"></script>
+<script src="/assets/js/anim.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="Quote any WRLD market in SOL: a live quote across every pool on Solana. Swap from your own wallet.">
+<meta name="theme-color" content="#04181c">
+<meta property="og:title" content="WRLD — Trade">
+<meta property="og:description" content="Quote any WRLD market in SOL: a live quote across every pool on Solana. Swap from your own wallet.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/w.css?v=6">
+</head>
+<body>
+<nav class="nav solid" aria-label="Main" data-page="/trade" data-solid="1"></nav>
+
+<header class="page-head"><div class="wrap">
+  <div class="eyebrow rv">Trade</div>
+  <h1 class="rv" style="--i:1">Quote the world<br>in SOL.</h1>
+  <p class="lede rv" style="--i:2">Pick a market and an amount for a live quote across every pool on Solana. When you're happy, swap from your own wallet in one click.</p>
+</div></header>
+<section class="band" style="padding-top:26px"><div class="wrap trade" id="trade">
+  <div class="tpanel rv"><div class="ph2"><span>Markets</span><span>Price · 24h</span></div><div id="tlist"></div></div>
+  <div class="tpanel rv" style="--i:1"><div class="tmain">
+    <div id="tsel"></div>
+    <div id="tside"><button type="button" data-side="buy" class="on">Buy with SOL</button><button type="button" data-side="sell">Sell for SOL</button></div>
+    <label class="tamt"><input id="tamt" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Amount"><span id="tunit">SOL</span></label>
+    <div class="qpick"><button type="button" class="chip" data-amt="0.5">0.5</button><button type="button" class="chip" data-amt="1">1</button><button type="button" class="chip" data-amt="5">5</button><button type="button" class="chip" data-amt="25">25</button></div>
+    <div id="tres"></div>
+    <div class="tgo"><a class="btn pri" id="tray" target="_blank" rel="noopener">Swap now <span class="arr">↗</span></a><a class="btn sec" id="tjup" target="_blank" rel="noopener">View token ↗</a></div>
+    <p class="fine">Quotes come from Jupiter's quote API and are read-only: this page never asks for your wallet, never signs and never holds funds. The final price is set when your wallet signs.</p>
+  </div></div>
+</div></section>
+
+<script src="/assets/js/core.js?v=6"></script>
+<script src="/assets/js/pages.js?v=6"></script>
+<script src="/assets/js/anim.js?v=6"></script>
+</body>
+</html>

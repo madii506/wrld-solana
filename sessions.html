@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="Every exchange's bell in your own time: the next ten opens and closes, today's sessions, and the weekend countdown.">
+<meta name="theme-color" content="#04181c">
+<meta property="og:title" content="WRLD — Sessions">
+<meta property="og:description" content="Every exchange's bell in your own time: the next ten opens and closes, today's sessions, and the weekend countdown.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/w.css?v=6">
+</head>
+<body>
+<nav class="nav solid" aria-label="Main" data-page="/sessions" data-solid="1"></nav>
+
+<header class="page-head"><div class="wrap">
+  <div class="eyebrow rv">Sessions</div>
+  <h1 class="rv" style="--i:1">Every bell,<br>in your time.</h1>
+  <p class="lede rv" style="--i:2">Twelve exchanges, worked out live from their own time zones and shown in yours (<b id="youtz" class="mono"></b>). Regular weekday sessions; exchange holidays aren't included.</p>
+</div></header>
+<section class="band" style="padding-top:26px"><div class="wrap sgrid">
+  <div><div class="eyebrow" style="margin-bottom:16px">The next ten bells</div><div class="bells rv" id="nextbells"></div></div>
+  <div><div class="eyebrow" style="margin-bottom:16px">The weekend</div><div class="wkcard rv" id="weekend"></div>
+    <div class="ck w247 open" style="margin-top:14px;border:1px solid var(--line);border-radius:18px"><div class="top"><span>WRLD</span><span class="st"><i></i>Open</span></div><div class="city">Everywhere</div><div class="nx">No bell, no weekend, no holidays. Solana trades around the clock.</div></div></div>
+</div></section>
+<section class="band tint"><div class="wrap">
+  <div class="eyebrow rv">Today, every exchange</div>
+  <div style="overflow-x:auto;margin-top:22px"><table class="table" id="sboard"><thead><tr><th>Exchange</th><th>Local time</th><th>Now</th><th class="hide-m">Today, local</th><th>Today, your time</th><th class="r">Next</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="eyebrow rv">24 hours, one line</div>
+  <div class="tl rv" id="timeline" style="margin-top:22px"></div>
+</div></section>
+<section class="band tint"><div class="wrap">
+  <div class="eyebrow rv">The clocks</div>
+  <div class="clocks rv" id="clockgrid" style="margin-top:22px"></div>
+</div></section>
+
+<script src="/assets/js/core.js?v=6"></script>
+<script src="/assets/js/home.js?v=6"></script>
+<script src="/assets/js/pages.js?v=6"></script>
+<script src="/assets/js/anim.js?v=6"></script>
+</body>
+</html>
