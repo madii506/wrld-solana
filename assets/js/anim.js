@@ -11,7 +11,7 @@
   function magnetic() {
     if (!fine) return;
     document.addEventListener('pointermove', e => {
-      const b = e.target.closest && e.target.closest('.btn'); if (!b) return;
+      const b = e.target.closest && e.target.closest('.btn'); if (!b || b.closest('.pn, .t-top, .wmodal')) return;
       const r = b.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / r.width, y = (e.clientY - r.top - r.height / 2) / r.height;
       b.style.transform = `translate(${x * 8}px, ${y * 6 - 2}px)`;
     });

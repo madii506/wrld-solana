@@ -123,7 +123,7 @@ WRLD.feed = (() => {
       if (!j || !Array.isArray(j.markets) || !j.markets.length) throw new Error('empty');
       const prev = last;
       j.markets.forEach(m => { (hist[m.mint] = hist[m.mint] || []).push(m.price); if (hist[m.mint].length > 60) hist[m.mint].shift(); m.prev = prev && (prev.markets.find(x => x.mint === m.mint) || {}).price; });
-      last = j; err = null;
+      last = j; err = null; WRLD.lastPrices = Object.fromEntries(j.markets.map(m => [m.mint, m.price]));
     } catch (e) { err = e; }
     subs.forEach(f => f(last, err, hist));
   }
@@ -141,7 +141,8 @@ function navHTML(cur) {
     `<a class="m-only" href="/trade">Trade now →</a></div>` +
     `<div class="right"><span class="clock"><span class="dotlive"></span><b>--:--:-- UTC</b></span>` +
     `<a class="x-btn" data-x target="_blank" rel="noopener" aria-label="WRLD on X">𝕏</a>` +
-    `<a class="btn pri sm" href="/trade">Trade <span class="arr">→</span></a></div>` +
+    `<button class="btn sec sm wbtn" type="button" data-wallet>Connect</button>` +
+    `<a class="btn pri sm tbtn" href="/trade">Trade <span class="arr">→</span></a></div>` +
     `<button class="menu" type="button" aria-label="Menu"><i></i><i></i><i></i></button>`;
 }
 function nav() {

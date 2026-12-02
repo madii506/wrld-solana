@@ -210,11 +210,15 @@ export function createGlobe(canvas, opts = {}) {
 
   // ---------- composition: named shots the camera glides between ----------
   let W = 1, H = 1, D = 3.4, dist = 3.4, cx = .5, cy = .5, Rfrac = .6, sunA = 132;
-  const rollR = (mode === 'hero' ? -30 : 0) * D2R;
+  const roll0 = (mode === 'hero' ? -30 : 0) * D2R;
+  // lk: 0 = the cinematic sunrise (sun just behind the limb), 1 = the sun where it really is right now
+  let lk = mode === 'live' ? 1 : 0, lkT = null, drift = 0;
   let lat0 = opts.lat0 != null ? opts.lat0 : mode === 'hero' ? 22 : 18, lon0 = opts.lon0 != null ? opts.lon0 : mode === 'hero' ? 16 : 10;
   let yaw = 0, pitch = 0, tYaw = 0, tPitch = 0;
   const SHOTS = {
     deep: m => m ? { cx: .5, cy: .56, R: .07, sa: 92 } : { cx: .5, cy: .58, R: .10, sa: 92 },
+    gate: m => m ? { cx: .5, cy: 1.06, R: .44, sa: 90 } : { cx: .5, cy: 1.40, R: .90, sa: 90 },
+    term: m => m ? { cx: .5, cy: .25, R: Math.min(.17, .40 * W / H), sa: 132 } : { cx: .5, cy: .53, R: .27, sa: 132 },
     rise: m => m ? { cx: .5, cy: 1.02, R: .42, sa: 100 } : { cx: .5, cy: 1.42, R: .92, sa: 106 },
     hero: m => m ? { cx: .5, cy: .29, R: Math.min(.21, .43 * W / H), sa: 132 } : { cx: .745, cy: 1.0, R: Math.min(.64, .36 * W / H), sa: 132 },
     live: m => m ? { cx: .5, cy: .33, R: Math.min(.22, .44 * W / H), sa: 132 } : { cx: .6, cy: .5, R: .36, sa: 132 },
@@ -239,21 +243,31 @@ export function createGlobe(canvas, opts = {}) {
     tw = { from: { cx, cy, R: Rfrac, sa: sunA }, to, t0: performance.now(), ms };
   }
   // the sun: just behind the limb as seen from the camera, at the shot's angle
+  const _hs = new THREE.Vector3(), _ls = new THREE.Vector3(), _hm = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+  function slerpTo(out, a, b, k) {
+    const d = Math.max(-1, Math.min(1, a.dot(b))), om = Math.acos(d);
+    if (om < 1e-3) return out.copy(b);
+    if (Math.PI - om < 1e-2) return out.copy(k < .5 ? a : b);
+    const s = Math.sin(om); return out.copy(a).multiplyScalar(Math.sin((1 - k) * om) / s).addScaledVector(b, Math.sin(k * om) / s).normalize();
+  }
   function placeSun() {
-    if (mode === 'hero') {
-      const ang = sunA * D2R, F = new THREE.Vector3(0, 0, -1), sdir = new THREE.Vector3(Math.cos(ang), Math.sin(ang), 0);
-      const offA = Math.asin(1 / D) + .4 * D2R;
-      sunDir.copy(F.multiplyScalar(Math.cos(offA)).add(sdir.multiplyScalar(Math.sin(offA)))).normalize();
-      moonDir.set(.3, .22, .92).normalize();
-    } else {
-      // the real subsolar point, carried by the spinning Earth
-      const s = opts.sunNow ? opts.sunNow() : { lat: 0, lon: 0 };
-      const v = loc(s.lat, s.lon).normalize(); spin.updateMatrixWorld(); sunDir.copy(v.applyMatrix4(new THREE.Matrix4().extractRotation(spin.matrixWorld))).normalize();
-      moonDir.copy(sunDir).multiplyScalar(-1);
+    if (lk < 1) {   // the sunrise: just behind the limb as seen from the camera, at the shot's angle
+      const ang = sunA * D2R, offA = Math.asin(Math.min(1, 1 / D)) + .4 * D2R;
+      _hs.set(Math.cos(ang) * Math.sin(offA), Math.sin(ang) * Math.sin(offA), -Math.cos(offA)).normalize();
+      _hm.set(.3, .22, .92).normalize();
     }
+    if (lk > 0) {   // the real subsolar point, carried by the spinning Earth
+      const s = opts.sunNow ? opts.sunNow() : { lat: 0, lon: 0 };
+      spin.updateMatrixWorld(); _ls.copy(loc(s.lat, s.lon).normalize()).applyMatrix4(_m4.extractRotation(spin.matrixWorld)).normalize();
+    }
+    if (lk <= 0) { sunDir.copy(_hs); moonDir.copy(_hm); }
+    else if (lk >= 1) { sunDir.copy(_ls); moonDir.copy(_ls).multiplyScalar(-1); }
+    else { slerpTo(sunDir, _hs, _ls, lk); slerpTo(moonDir, _hm, _ls.clone().multiplyScalar(-1), lk); }
     sunSprite.position.copy(sunDir).multiplyScalar(60);
-    const s = mode === 'hero' ? (W < 820 ? .2 : .24) * (shotName === 'hero' && !tw ? 1 : 1.25) : .16; sunSprite.scale.set(s, s, 1);
-    sunSprite.visible = mode === 'hero';
+    const s = (W < 820 ? .2 : .24) * (shotName === 'hero' && !tw ? 1 : 1.25); sunSprite.scale.set(s, s, 1);
+    sunSprite.visible = lk < .999; sunSprite.material.opacity = Math.max(0, 1 - lk * 1.6);
+    uE.lightsGain.value = 4.8 + (3.4 - 4.8) * lk; uE.moon.value = .05 - .01 * lk;
+    uE.glintPow.value = 260 * Math.pow(10, lk); uE.glint.value = 2.5 - 1.8 * lk;
   }
   let spinA = 0, last = performance.now(), running = true, raf = 0;
 
@@ -276,12 +290,14 @@ export function createGlobe(canvas, opts = {}) {
       apply({ cx: f.cx + (g2.cx - f.cx) * e, cy: f.cy + (g2.cy - f.cy) * e, R: f.R * Math.pow(g2.R / f.R, e), sa: f.sa + (g2.sa - f.sa) * e });
       if (k >= 1) { tw = null; opts.onShot && opts.onShot(shotName); }
     }
-    if (mode === 'live') {
-      if (!drag && Math.abs(velYaw) > .001) { lon0 += velYaw; velYaw *= .92; }
-      if (focus) { lon0 += (focus.lon - lon0) * .08; lat0 += (focus.lat - lat0) * .08; if (Math.abs(focus.lon - lon0) < .05 && Math.abs(focus.lat - lat0) < .05) focus = null; }
-    } else { spinA += autoSpin * dt; yaw += (tYaw - yaw) * .04; pitch += (tPitch - pitch) * .04; }
+    if (lkT) { const k = Math.min(1, (now - lkT.t0) / lkT.ms); lk = lkT.from + (1 - lkT.from) * ease(k); if (k >= 1) { lk = 1; lkT = null; } }
+    if (!drag && Math.abs(velYaw) > .001) { lon0 += velYaw; velYaw *= .92; }
+    if (focus) { const fk = 1 - Math.pow(1 - .08, dt * 60); lon0 += (focus.lon - lon0) * fk; lat0 += (focus.lat - lat0) * fk; if (Math.abs(focus.lon - lon0) < .05 && Math.abs(focus.lat - lat0) < .05) focus = null; }
+    else if (!drag && drift) lon0 += drift * dt * lk;
+    spinA += autoSpin * dt * (1 - lk);
+    yaw += (tYaw * (1 - lk) - yaw) * .04; pitch += (tPitch * (1 - lk) - pitch) * .04;
     camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
-    tilt.rotation.set((lat0 + pitch) * D2R, 0, rollR); spin.rotation.set(0, -(90 + lon0 + yaw) * D2R + spinA, 0);
+    tilt.rotation.set((lat0 + pitch) * D2R, 0, roll0 * (1 - lk)); spin.rotation.set(0, -(90 + lon0 + yaw) * D2R + spinA, 0);
     tilt.updateMatrixWorld(true); placeSun();
     uE.t.value = t; uE.cloudShift.value = t * .0012; uA.t.value = t; scene.userData.uS.t.value = t;
     // packets
@@ -299,12 +315,14 @@ export function createGlobe(canvas, opts = {}) {
     });
     pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     // pins
+    const pv = Math.max(0, Math.min(1, (lk - .55) / .45));
     pins.forEach(p => {
-      const st = opts.isOpen ? opts.isOpen(p.e) : false, hi = hiK && p.e.k === hiK;
+      p.s.visible = pv > 0; p.s.material.opacity = pv;
+      const st = !!(opts.isOpen && opts.isOpen(p.e)) && pv > 0, hi = !!hiK && p.e.k === hiK && pv > 0;
       p.s.material.color.set(hi ? 0xf2c879 : st ? 0x6ff0b5 : 0x85a9b3); p.ring.visible = st || hi;
       const ds = hi ? .05 : .028; p.s.scale.set(ds, ds, 1);
       p.ring.material.color.set(hi ? 0xf2c879 : 0x6ff0b5);
-      if (st || hi) { const k = (t * (hi ? .8 : .6) + p.e.lon * .01) % 1; const s = (hi ? .05 : .03) + k * (hi ? .13 : .07); p.ring.scale.set(s, s, 1); p.ring.material.opacity = (1 - k) * .9; }
+      if (st || hi) { const k = (t * (hi ? .8 : .6) + p.e.lon * .01) % 1; const s = (hi ? .05 : .03) + k * (hi ? .13 : .07); p.ring.scale.set(s, s, 1); p.ring.material.opacity = (1 - k) * .9 * pv; }
     });
     // flight path: finished legs dim, the current leg drawn up to its progress, a bright head
     if (legs.length) {
@@ -344,7 +362,14 @@ export function createGlobe(canvas, opts = {}) {
   document.addEventListener('visibilitychange', () => { running = !document.hidden; last = performance.now(); });
   return {
     shot: setShot,
-    focus(lat, lon) { focus = { lat: Math.max(-60, Math.min(60, lat)), lon }; },
+    focus(lat, lon) {
+      lat = Math.max(-60, Math.min(60, lat));
+      lon = lon0 + ((((lon - lon0) % 360) + 540) % 360 - 180);   // the short way round
+      focus = { lat, lon };
+    },
+    // from the sunrise to the sun where it is right now, over ms
+    toLive(ms = 2400) { lon0 -= spinA / D2R; spinA = 0; lkT = { t0: performance.now(), ms, from: lk }; },
+    drift(v) { drift = v; },
     // jump the view (no easing) — for scroll-driven flights
     view(lat, lon, k = 1) { lat = Math.max(-60, Math.min(60, lat)); lat0 += (lat - lat0) * k; lon0 += (lon - lon0) * k; focus = null; },
     frame(c) { shotName = 'custom'; tw = null; apply({ cx: c.cx, cy: c.cy, R: c.R, sa: sunA }); },
