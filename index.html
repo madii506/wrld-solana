@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WRLD</title>
-<meta name="description" content="Private trading on Solana. Worldwide markets, 24/7: stocks, indexes, gold, FX and crypto as Solana tokens, with every exchange's clock live.">
-<meta name="theme-color" content="#04181c">
+<meta name="description" content="Private trading on Solana. Worldwide markets, 24/7: stocks, indexes, gold, FX and crypto as Solana tokens, traded from one terminal while every exchange's clock runs live.">
+<meta name="theme-color" content="#020a0d">
 <meta property="og:title" content="WRLD">
 <meta property="og:description" content="Private trading on Solana. Worldwide markets, 24/7.">
 <meta property="og:type" content="website">
@@ -17,323 +17,82 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
 <link rel="apple-touch-icon" href="/fav-180.png?v=6">
-<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}}catch(e){}</script>
+<script>try{if(sessionStorage.getItem('wrld:wipe')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('wiping');setTimeout(function(){document.documentElement.classList.remove('wiping')},2500)}if(sessionStorage.getItem('wrld:in')==='1')document.documentElement.classList.add('inside')}catch(e){}</script>
 <link rel="preload" href="assets/fonts/Righteous.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/w.css?v=6">
+<link rel="stylesheet" href="assets/css/w.css?v=7">
 </head>
-<body>
-<nav class="nav" aria-label="Main" data-page="/"></nav>
+<body class="tp">
+<canvas class="space" id="space" aria-hidden="true"></canvas>
+<div class="t-tags" id="t-tags" aria-hidden="true"></div>
 
-<div class="film" id="film" aria-label="Intro">
-  <div class="black"></div>
-  <div class="bar top"><span class="tc mono" id="ftc">--:--:-- UTC</span><span class="tc mono r">WRLD · A FILM ABOUT THE CLOCK</span></div>
-  <div class="bar bot"><div class="cap mono" id="fcap"></div><div class="load"><i id="fload"></i></div><button class="skip2 mono" type="button" id="fskip">SKIP ›</button></div>
-  <button class="enter" type="button" id="fenter">ENTER</button>
-</div>
-<header class="hero" id="top">
-  <canvas class="gl" aria-hidden="true"></canvas>
-  <canvas class="fx" aria-hidden="true"></canvas>
-  <div class="h-tags" id="h-tags" aria-hidden="true"></div>
-
-  <div class="copy">
-    <div class="kicker fade d1"><span class="dotlive"></span>24/7 · every time zone</div>
-    <h1 aria-label="WRLD"><span style="--i:0">W</span><span style="--i:1">R</span><span style="--i:2">L</span><span style="--i:3">D</span></h1>
-    <p class="line fade d2">Private trading on Solana.<br><span class="c">Worldwide markets, 24/7.</span></p>
-    <div class="ctas fade d3">
-      <a class="btn pri" href="/markets">Open the markets <span class="arr">→</span></a>
-      <a class="btn sec" href="#how">How it works</a>
-    </div>
-    <div class="fade d4" data-ca-slot></div>
+<div class="gate" id="gate">
+  <div class="g-btns">
+    <button class="btn sec g-btn" type="button" data-wallet data-label="Connect">Connect</button>
+    <button class="btn pri g-btn" type="button" id="g-enter">Enter <span class="arr">→</span></button>
   </div>
-  <div class="status fade d4">
-    <div class="open"><span class="dotlive"></span><span id="hs-open">—</span><span class="cities" id="hs-cities"></span></div>
-    <a class="scroll" href="#flight"><i></i>Scroll</a>
-  </div>
-</header>
-
-<div class="ticker" aria-label="Live prices"><div class="track" id="ticker"></div></div>
-
-<section class="flight" id="flight" aria-labelledby="fl-h">
-  <div class="fl-stage">
-    <canvas class="fl-gl" aria-hidden="true"></canvas>
-    <div class="fl-code" id="fl-code" aria-hidden="true">SYD</div>
-    <div class="fl-tags" id="fl-tags" aria-hidden="true"></div>
-    <div class="fl-ui">
-      <div class="fl-top">
-        <div class="eyebrow">01 — Follow the bell</div>
-        <h2 class="fl-h" id="fl-h">The trading day starts in Sydney. <em>It never ends.</em></h2>
-      </div>
-      <div class="fl-card" id="fl-card">
-        <div class="fl-stop">
-          <div class="fl-k mono" id="fl-k">01 / 06</div>
-          <div class="fl-city" id="fl-city">Sydney</div>
-          <div class="fl-time mono" id="fl-time">--:--</div>
-          <div class="fl-meta mono"><span class="fl-st" id="fl-st">—</span><span id="fl-next">—</span></div>
-          <div class="fl-meta mono dim"><span id="fl-sun">—</span><span id="fl-utc">—</span><span id="fl-bell">—</span></div>
-        </div>
-        <div class="fl-fin">
-          <div class="fl-k mono">And round again</div>
-          <div class="fl-city">Never closed.</div>
-          <p class="fl-p"><b id="fl-open">—</b> exchanges are open right now. <span id="fl-again"></span> As Solana tokens, their markets trade through every hour in between.</p>
-          <div class="ctas"><a class="btn pri" href="/markets">Open the markets <span class="arr">→</span></a><a class="btn sec" href="/world">See the world live</a></div>
-        </div>
-      </div>
-      <ol class="fl-rail mono" id="fl-rail" aria-label="Stops"></ol>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="clocks">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">02 — The world never closes</div>
-        <h2 class="h rv" style="--i:1" data-decode>Twelve exchanges. <em>One clock</em> that never stops.</h2>
-      </div>
-      <p class="lede rv" style="--i:2">Every big exchange rings a closing bell. As Solana tokens, their markets keep trading at 3am on a Sunday. Local time, session and the next bell for each city, worked out live in your browser.</p>
-    </div>
-    <div class="clocks rv" id="clockgrid"></div>
-  </div>
-</section>
-
-<div class="citymq" id="citymq" aria-label="The world's exchanges right now"><div class="track"></div></div>
-
-<section class="band tint" id="day">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">03 — 24 hours of the world</div>
-        <h2 class="h rv" style="--i:1" data-decode>Bells ring all day. <em>WRLD doesn't wait.</em></h2>
-      </div>
-      <p class="lede rv" style="--i:2">Today's regular sessions on one UTC line, with the marker moving at the real time. Lunch breaks in Shanghai, Hong Kong and Tokyo are included; exchange holidays aren't.</p>
-    </div>
-    <div class="tl rv" id="timeline"></div>
-  </div>
-</section>
-
-<section class="band" id="sun">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">04 — Where the sun is</div>
-        <h2 class="h rv" style="--i:1" data-decode>Day, night and the <em>cities still trading</em>.</h2>
-      </div>
-      <p class="lede rv" style="--i:2">The real line between day and night right now, drawn over NASA's Blue Marble and Earth at Night. A pulsing ring means that city's exchange is open.</p>
-    </div>
-    <div class="map rv" id="map"><canvas></canvas></div>
-    <div class="maplegend rv" id="maplegend"></div>
-  </div>
-</section>
-
-<section class="band tint" id="markets">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">05 — Markets that never sleep</div>
-        <h2 class="h rv" style="--i:1" data-decode>The world's assets, <em>on Solana</em>.</h2>
-      </div>
-      <p class="lede rv" style="--i:2">Tokenized stocks, indexes, gold, the euro and crypto, priced live by Jupiter and tradeable on Solana. When New York is closed, NVDAx still trades.</p>
-    </div>
-    <div class="filters rv" id="filters"></div>
-    <div id="mkts"></div>
-    <div style="margin-top:28px;display:flex;justify-content:center" class="rv"><a class="btn sec" href="/markets">Every market, sortable <span class="arr">→</span></a></div>
-  </div>
-</section>
-
-<section class="band" id="how">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">06 — How WRLD works</div>
-        <h2 class="h rv" style="--i:1" data-decode>Four steps. <em>No closing bell.</em></h2>
-      </div>
-      <p class="lede rv" style="--i:2">What works today, and what's still being built. Each step says which.</p>
-    </div>
-    <div class="how rv" id="howgrid">
-      <svg class="flow" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-        <path id="flowpath" d="M60 20 C 200 -6, 300 46, 440 20 S 690 -6, 820 20 S 950 40, 990 20" fill="none" stroke="rgba(111,205,232,.35)" stroke-width="1.2" stroke-dasharray="4 6"/>
-        <circle r="3.4" fill="#c3e9f5"><animateMotion dur="5.5s" repeatCount="indefinite"><mpath href="#flowpath"/></animateMotion></circle>
-        <circle r="2.6" fill="#6fcde8"><animateMotion dur="5.5s" begin="1.8s" repeatCount="indefinite"><mpath href="#flowpath"/></animateMotion></circle>
-        <circle r="2.6" fill="#6ff0b5"><animateMotion dur="5.5s" begin="3.6s" repeatCount="indefinite"><mpath href="#flowpath"/></animateMotion></circle>
-      </svg>
-      <div class="step">
-        <div class="n">STEP 01</div>
-        <div class="ic"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#6fcde8" stroke-width="1.6"><circle cx="15" cy="15" r="11"/><path d="M4 15h22M15 4c3.5 3.2 3.5 18.8 0 22M15 4c-3.5 3.2-3.5 18.8 0 22"/></svg></div>
-        <h3>Pick a market</h3>
-        <p>Apple, the S&amp;P 500, gold, the euro, bitcoin. One board for every time zone, priced live.</p>
-        <span class="badge live"><i></i>Live</span>
-      </div>
-      <div class="step">
-        <div class="n">STEP 02</div>
-        <div class="ic"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#6fcde8" stroke-width="1.6"><path d="M6 10h16l-4-4M24 20H8l4 4"/></svg></div>
-        <h3>Trade on Solana</h3>
-        <p>One swap, routed across Solana's deepest pools. Your wallet signs; WRLD never holds your funds.</p>
-        <span class="badge live"><i></i>Live</span>
-      </div>
-      <div class="step">
-        <div class="n">STEP 03</div>
-        <div class="ic"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#6fcde8" stroke-width="1.6"><rect x="7" y="13" width="16" height="12" rx="3"/><path d="M10 13V9a5 5 0 0 1 10 0v4"/></svg></div>
-        <h3>Keep it private</h3>
-        <p>WRLD's privacy layer, so a trade isn't tied to your main wallet. Until it ships, a swap is public on-chain like any Solana trade.</p>
-        <span class="badge build"><i></i>Building</span>
-      </div>
-      <div class="step">
-        <div class="n">STEP 04</div>
-        <div class="ic"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#6fcde8" stroke-width="1.6"><circle cx="15" cy="15" r="11"/><path d="M15 8v7l5 3"/></svg></div>
-        <h3>Never close</h3>
-        <p>Exchanges close at four. The pools don't. The world's markets at any hour, any day.</p>
-        <span class="badge live"><i></i>Live</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band tint" id="solana">
-  <div class="wrap ray">
-    <div>
-      <div class="eyebrow rv">07 — Why Solana</div>
-      <h2 class="h rv" style="--i:1" data-decode>Built where the world <em>never sleeps</em>.</h2>
-      <div class="pts" style="margin-top:30px">
-        <div class="pt rv" style="--i:1"><b>01</b><div><h4>A block every 400 milliseconds</h4><p>Solana never stops for weekends, holidays or closing bells.</p></div></div>
-        <div class="pt rv" style="--i:2"><b>02</b><div><h4>Fees under a cent</h4><p>A swap costs a fraction of a cent in network fees, so small trades make sense.</p></div></div>
-        <div class="pt rv" style="--i:3"><b>03</b><div><h4>The world's assets are already here</h4><p>Tokenized stocks, gold, the euro and bitcoin all live on Solana as ordinary tokens.</p></div></div>
-      </div>
-    </div>
-    <div class="stats rv" style="--i:2" id="solstats">
-      <div class="stat"><div class="k">Transactions / second</div><div class="v" id="s-tps">—</div><div class="s">Live from a Solana RPC</div></div>
-      <div class="stat"><div class="k">Current slot</div><div class="v" id="s-slot">—</div><div class="s">A new one about every 400ms</div></div>
-      <div class="stat"><div class="k">Epoch</div><div class="v" id="s-epoch">—</div><div class="s">Number and progress</div></div>
-      <div class="stat"><div class="k">Exchanges open</div><div class="v" id="r-open">—</div><div class="s">of 12, right now</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="token">
-  <div class="wrap tok">
-    <div class="mark rv"><img src="assets/img/logo-512.png" alt="The WRLD mark" width="512" height="512" loading="lazy"></div>
-    <div>
-      <div class="eyebrow rv">08 — $WRLD</div>
-      <h2 class="h rv" style="--i:1" data-decode>$WRLD, <em>launching on Solana</em>.</h2>
-      <p class="lede rv" style="--i:2">The token for the market that never closes. The contract address, Buy and Chart appear here the moment it's live, and not a minute before.</p>
-      <dl class="facts rv" style="--i:3">
-        <div><dt>Chain</dt><dd>Solana</dd></div>
-        <div><dt>Status</dt><dd>Pre-launch</dd></div>
-        <div><dt>Ticker</dt><dd>$WRLD</dd></div>
-      </dl>
-      <div class="rv" style="--i:4;display:flex;gap:12px;flex-wrap:wrap;margin-top:24px" >
-        <div data-ca-slot></div>
-        <a class="btn sec" href="/docs">Read the docs <span class="arr">→</span></a>
-        <a class="btn sec" data-x target="_blank" rel="noopener">WRLD on 𝕏</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="explore">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">09 — Explore WRLD</div>
-        <h2 class="h rv" style="--i:1" data-decode>Six rooms. <em>All live.</em></h2>
-      </div>
-      <p class="lede rv" style="--i:2">Every page reads the real world: prices, quotes, bells and the sun itself.</p>
-    </div>
-    <div class="xgrid" id="xgrid">
-      <a class="xc rv" href="/markets" style="--i:0"><span class="xn">01</span><h3>Markets</h3><p>Seventeen assets, live prices, sortable, one click to trade each.</p><span class="xs mono" data-xs="mk">17 markets · live</span><span class="xa">→</span></a>
-      <a class="xc rv" href="/trade" style="--i:1"><span class="xn">02</span><h3>Trade</h3><p>A live quote for any market in SOL, routed across every pool on Solana.</p><span class="xs mono">Quote in SOL · read-only</span><span class="xa">→</span></a>
-      <a class="xc rv" href="/sessions" style="--i:2"><span class="xn">03</span><h3>Sessions</h3><p>The next ten opening and closing bells, in your own time zone.</p><span class="xs mono" data-xs="bell">—</span><span class="xa">→</span></a>
-      <a class="xc rv" href="/world" style="--i:3"><span class="xn">04</span><h3>World</h3><p>The Earth right now in 3D, lit by the real sun. Drag it, pick a city.</p><span class="xs mono" data-xs="sun">—</span><span class="xa">→</span></a>
-      <a class="xc rv" href="/privacy" style="--i:4"><span class="xn">05</span><h3>Privacy</h3><p>What a swap reveals today, and the honest status of the privacy layer.</p><span class="xs mono">Phase 2 · building</span><span class="xa">→</span></a>
-      <a class="xc rv" href="/docs" style="--i:5"><span class="xn">06</span><h3>Docs</h3><p>Where every number comes from, the risks, and the brand kit.</p><span class="xs mono">8 chapters</span><span class="xa">→</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="band tint" id="faq">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow rv">10 — Questions</div>
-        <h2 class="h rv" style="--i:1" data-decode>Straight <em>answers</em>.</h2>
-      </div>
-    </div>
-    <div class="faq rv" id="faqlist"></div>
-  </div>
-</section>
-
-<div class="kin" aria-hidden="true">
-  <div class="kin-row" data-dir="1" data-words="Stocks|Gold|Indexes|FX|Crypto|24/7"></div>
-  <div class="kin-row o" data-dir="-1" data-words="Sydney|Tokyo|Hong Kong|Mumbai|London|New York"></div>
 </div>
 
-<section class="close" id="end">
-  <img class="bg" src="assets/img/band.jpg" alt="" loading="lazy">
-  <div class="in2">
-    <h2 class="rv">The world<br>never closes.</h2>
-    <p class="rv" style="--i:1">Private trading on Solana. Worldwide markets, 24/7.</p>
-    <div class="ctas rv" style="--i:2"><a class="btn pri" href="/markets">Open the markets <span class="arr">→</span></a><a class="btn sec" href="/world">See the world live</a></div>
-  </div>
-</section>
+<main class="term" id="term">
+  <header class="t-top">
+    <a class="t-brand" href="/" aria-label="WRLD"><img src="/fav-64.png?v=6" alt="" width="22" height="22"><span>WRLD</span></a>
+    <nav class="t-tabs" aria-label="Pages"><a href="/markets">Markets</a><a href="/trade">Trade</a><a href="/sessions">Sessions</a><a href="/world">World</a><a href="/privacy">Privacy</a><a href="/docs">Docs</a></nav>
+    <div class="t-net mono" aria-label="Solana network"><span><i class="dotlive"></i>Solana</span><span>Slot <b id="n-slot">—</b></span><span>TPS <b id="n-tps">—</b></span><span>Epoch <b id="n-ep">—</b></span></div>
+    <div class="t-clock mono" id="t-clock">--:--:-- UTC</div>
+    <button class="btn sec sm wbtn" type="button" data-wallet>Connect</button>
+  </header>
 
-<span class="sr" aria-live="polite" id="live"></span>
-<script src="assets/js/core.js?v=6"></script>
-<script src="assets/js/home.js?v=6"></script>
-<script src="assets/js/anim.js?v=6"></script>
-<script type="module">
-import { createGlobe } from './assets/js/globe.js?v=6';
-import { initFlight } from './assets/js/flight.js?v=6';
-const { W } = WRLD;
-const hero = document.querySelector('.hero'), film = document.getElementById('film');
-const cap = document.getElementById('fcap'), load = document.getElementById('fload'), enter = document.getElementById('fenter');
-const seen = (() => { try { return sessionStorage.getItem('wrld:film') === '1'; } catch (e) { return false; } })();
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let g = null, ready = false, done = false, timers = [];
-const later = (f, ms) => timers.push(setTimeout(f, ms));
-function finish(fast) {
-  if (done) return; done = true; timers.forEach(clearTimeout);
-  try { sessionStorage.setItem('wrld:film', '1'); } catch (e) {}
-  film.classList.add('open'); enter.classList.remove('on'); cap.classList.remove('on');
-  g && g.shot('hero', fast ? 0 : 2200);
-  setTimeout(() => hero.classList.add('go'), fast ? 0 : 1100);
-  setTimeout(() => { film.remove(); document.documentElement.style.overflow = ''; }, fast ? 0 : 1300);
-}
-// live labels on the city lights: local time, green when that exchange is open
-const htags = document.getElementById('h-tags');
-const hl = innerWidth >= 820 ? W.EX.map(e => { const el = document.createElement('div'); el.className = 'tg'; el.innerHTML = `<span><i></i>${e.city}<em></em></span>`; htags.appendChild(el); return { lat: e.lat, lon: e.lon, el, e, em: el.querySelector('em') }; }) : [];
-const htick = () => hl.forEach(t => { const s = W.state(t.e); t.em.textContent = W.hhmm(s.local); t.el.classList.toggle('open', s.open); });
-htick(); setInterval(htick, 1000);
-try {
-  g = createGlobe(hero.querySelector('canvas.gl'), { mode: 'hero', startShot: seen || reduced ? 'hero' : 'deep', labels: hl,
-    labelFilter: (x, y, w, h) => x > w * .5 && y > 92 && y < h - 96,
-    onProgress: p => { load.style.width = Math.round(p * 100) + '%'; }, onReady: () => { ready = true; setTimeout(startFlight, 300); } });
-} catch (e) { ready = true; }
-// the flight's globe starts once the hero's textures are in, so the two never fight over the first load
-let flown = false; function startFlight() { if (flown) return; flown = true; try { initFlight(); } catch (e) {} }
-setTimeout(startFlight, 5000);
-if (seen || reduced) { film.remove(); hero.classList.add('go'); }
-else {
-  document.documentElement.style.overflow = 'hidden';
-  // a short film: real local times, read live, over the Earth rising
-  const ex = k => W.BYK[k], st = k => { const e = ex(k), s = W.state(e); return `${e.city.toUpperCase()}  ${W.hhmm(s.local)}  ·  ${s.open ? 'OPEN' : 'CLOSED'}`; };
-  const open = () => W.EX.filter(e => W.state(e).open).length;
-  const lines = [() => 'THE MARKETS KEEP OFFICE HOURS', () => st('NYSE'), () => st('LSE'), () => st('TSE'), () => `${open()} OF 12 EXCHANGES OPEN RIGHT NOW`, () => 'THE WORLD NEVER CLOSES'];
-  const tc = () => { const el = document.getElementById('ftc'); if (el) el.textContent = new Date().toISOString().slice(11, 19) + ' UTC'; };
-  tc(); const tci = setInterval(() => { if (done) clearInterval(tci); else tc(); }, 1000);
-  function play() {
-    film.querySelector('.black').classList.add('off'); film.querySelector('.load').classList.add('off');
-    g && g.shot('rise', 6400);
-    lines.forEach((f, i) => {
-      later(() => { cap.classList.remove('on'); later(() => { cap.textContent = f(); cap.classList.add('on'); }, 380); }, 500 + i * 1250);
-    });
-    later(() => enter.classList.add('on'), 500 + lines.length * 1250);
-  }
-  const t0 = performance.now();
-  (function wait() { if (done) return; if (ready && performance.now() - t0 > 700) play(); else setTimeout(wait, 80); })();
-  setTimeout(() => { if (!ready) { ready = true; } }, 6000);
-  enter.addEventListener('click', () => finish(false));
-  document.getElementById('fskip').addEventListener('click', () => finish(false));
-  addEventListener('keydown', e => { if (!done && (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ')) { e.preventDefault(); finish(false); } });
-}
-</script>
+  <section class="pn t-watch" aria-label="Watchlist">
+    <div class="pn-h"><span>Watchlist</span><em id="w-st">—</em></div>
+    <div class="w-cats" id="w-cats"></div>
+    <div class="w-list" id="w-list"></div>
+  </section>
+
+  <section class="t-mid" aria-label="Selected market">
+    <div class="m-head" id="m-head">
+      <div class="m-sym mono"><img id="m-ic" alt="" width="22" height="22"><span id="m-sym">—</span><span class="m-cat" id="m-cat"></span></div>
+      <div class="m-name" id="m-name">—</div>
+      <div class="m-px mono" id="m-px">—</div>
+      <div class="m-row mono"><span id="m-ch">—</span><span id="m-liq">—</span></div>
+      <div class="m-home mono" id="m-home"></div>
+    </div>
+  </section>
+
+  <section class="pn t-sess" aria-label="World sessions">
+    <div class="pn-h"><span>World sessions</span><em id="s-st">—</em></div>
+    <div class="s-grid" id="s-grid"></div>
+  </section>
+
+  <div class="t-right">
+    <section class="pn t-chart" aria-label="Chart">
+      <div class="pn-h"><span id="c-h">72h · hourly</span><em id="c-src"></em></div>
+      <div class="c-box" id="c-box"><svg id="c-svg" aria-hidden="true"></svg><span class="c-msg mono" id="c-msg"></span></div>
+    </section>
+    <section class="pn t-ticket" aria-label="Trade">
+      <div class="pn-h"><span>Trade</span><em id="k-st"></em></div>
+      <div class="tk">
+        <div class="tk-side" role="tablist"><button type="button" class="buy on" data-side="buy">Buy</button><button type="button" class="sell" data-side="sell">Sell</button></div>
+        <label class="tk-in"><input id="k-amt" inputmode="decimal" autocomplete="off" value="1" aria-label="Amount"><span id="k-unit">SOL</span></label>
+        <div class="tk-q" id="k-q"></div>
+        <div class="tk-rows mono">
+          <div><span>You get</span><b id="k-out">—</b></div>
+          <div><span>Minimum</span><b id="k-min">—</b></div>
+          <div><span>Impact</span><b id="k-imp">—</b></div>
+          <div><span>Route</span><b id="k-route">—</b></div>
+        </div>
+        <button type="button" class="btn pri tk-go" id="k-go">Connect wallet</button>
+        <div class="tk-st mono" id="k-msg" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="pn t-wallet" aria-label="Wallet">
+      <div class="pn-h"><span>Wallet</span><em id="wl-st"></em></div>
+      <div class="wl" id="wl"></div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/js/core.js?v=7"></script>
+<script src="assets/js/wallet.js?v=7"></script>
+<script src="assets/js/anim.js?v=7"></script>
+<script type="module" src="assets/js/terminal.js?v=7"></script>
 </body>
 </html>
