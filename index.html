@@ -17,36 +17,47 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
 <link rel="apple-touch-icon" href="/fav-180.png?v=6">
-<link rel="stylesheet" href="assets/css/w.css?v=8">
+<link rel="stylesheet" href="assets/css/w.css?v=10">
 <link rel="prefetch" href="/app">
 </head>
 <body class="hp">
 <canvas class="stars" id="stars" aria-hidden="true"></canvas>
-<main class="hm">
-  <h1 class="sr">WRLD</h1>
-  <div class="hm-mark" aria-hidden="true">
-    <span class="hm-ring"></span><span class="hm-ring r2"></span>
-    <div class="hm-orbit" id="hm-orbit"></div>
-    <img src="assets/img/logo-512.png" alt="" width="150" height="150">
+<main class="hm" id="hm">
+  <div class="hm-name">
+    <h1 class="hm-word" id="hm-word" aria-label="WRLD"><span style="--i:0">W</span><span style="--i:1">R</span><span style="--i:2">L</span><span style="--i:3">D</span></h1>
+    <div class="hm-echo" aria-hidden="true">WRLD</div><div class="hm-echo e2" aria-hidden="true">WRLD</div>
+    <i class="hm-scan" aria-hidden="true"></i>
   </div>
   <div class="hm-btns">
     <button class="btn sec hm-btn" type="button" data-wallet data-label="Connect">Connect</button>
-    <a class="btn pri hm-btn" href="/app" data-nowipe>Enter <span class="arr">→</span></a>
+    <a class="btn pri hm-btn" href="/app" data-nowipe id="hm-enter">Enter <span class="arr">→</span></a>
   </div>
 </main>
-<script src="assets/js/core.js?v=8"></script>
-<script src="assets/js/wallet.js?v=8"></script>
-<script src="assets/js/stars.js?v=8"></script>
+<script src="assets/js/core.js?v=10"></script>
+<script src="assets/js/wallet.js?v=10"></script>
+<script src="assets/js/space.js?v=10"></script>
+<script src="assets/js/anim.js?v=10"></script>
 <script>
-// the twelve exchanges orbit the W: green while that exchange is open, right now
+// the name answers the pointer, now and then a letter glitches, and Enter jumps to warp on the way in
 (function () {
-  const o = document.getElementById('hm-orbit'), W = WRLD.W;
-  o.innerHTML = W.EX.map((e, i) => { const a = i / 12 * Math.PI * 2 - Math.PI / 2; return `<i style="transform:translate(${(Math.cos(a) * 150).toFixed(1)}px,${(Math.sin(a) * 150).toFixed(1)}px)" title="${e.name}"></i>`; }).join('') +
-    Array.from({ length: 12 }, (_, i) => { const a = (i + .5) / 12 * Math.PI * 2 - Math.PI / 2; return `<b style="transform:translate(${(Math.cos(a) * 150).toFixed(1)}px,${(Math.sin(a) * 150).toFixed(1)}px)"></b>`; }).join('');
-  const dots = [...o.querySelectorAll('i')];
-  const paint = () => W.EX.forEach((e, i) => dots[i].classList.toggle('on', W.state(e).open));
-  const size = () => { const r = o.getBoundingClientRect().width / 2; [...o.children].forEach((d, i) => { const k = d.tagName === 'I' ? i : i - 12 + .5, a = k / 12 * Math.PI * 2 - Math.PI / 2; d.style.transform = `translate(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r).toFixed(1)}px)`; }); };
-  paint(); size(); setInterval(paint, 30000); addEventListener('resize', size);
+  const word = document.getElementById('hm-word'), letters = [...word.children], RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tx = 0, ty = 0, x = 0, y = 0;
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+  if (!RM) (function f() { x += (tx - x) * .06; y += (ty - y) * .06; word.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 14).toFixed(2)}deg)`; requestAnimationFrame(f); })();
+  const G = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  function glitch() {
+    const el = letters[(Math.random() * letters.length) | 0], keep = el.textContent; let n = 0;
+    el.classList.add('gl');
+    const t = setInterval(() => { el.textContent = G[(Math.random() * G.length) | 0]; if (++n > 5) { clearInterval(t); el.textContent = keep; el.classList.remove('gl'); } }, 45);
+    setTimeout(glitch, 2600 + Math.random() * 3800);
+  }
+  if (!RM) setTimeout(glitch, 2400);
+  document.getElementById('hm-enter').addEventListener('click', e => {
+    if (RM || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); document.getElementById('hm').classList.add('go'); window.WRLD_SPACE && WRLD_SPACE.warp();
+    setTimeout(() => { location.href = '/app'; }, 650);
+  });
+  addEventListener('pageshow', ev => { if (ev.persisted) { document.getElementById('hm').classList.remove('go'); window.WRLD_SPACE && WRLD_SPACE.calm(); } });
 })();
 </script>
 </body>

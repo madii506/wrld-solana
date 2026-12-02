@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="The WRLD trenches: the newest, hottest and just-graduated memecoins on pump.fun and StonkFun, live. Open any of them in the WRLD terminal.">
+<meta name="theme-color" content="#020a0d">
+<meta property="og:title" content="WRLD">
+<meta property="og:description" content="Private trading on Solana. Worldwide markets, 24/7.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<link rel="stylesheet" href="/assets/css/w.css?v=10">
+</head>
+<body class="tt">
+<canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<main class="term trn" id="term" data-mc="new">
+  <header class="t-top">
+    <a class="t-brand" href="/" aria-label="WRLD home"><span>WRLD</span></a>
+    <nav class="t-links" aria-label="Pages"><a href="/app">Terminal</a><a class="on" href="/trenches">Trenches</a><a href="/markets">Markets</a><a href="/sessions">Sessions</a><a href="/world">World</a><a href="/docs">Docs</a></nav>
+    <div class="t-net" aria-label="Solana network"><span><i class="hd on"></i>Solana</span><span>Slot <b id="n-slot">—</b></span><span>TPS <b id="n-tps">—</b></span></div>
+    <div class="t-clock" id="t-clock">--:--:-- UTC</div>
+    <button class="btn sec sm wbtn" type="button" data-wallet>Connect</button>
+  </header>
+  <div class="tr-bar">
+    <div class="tr-src" id="tr-src"><button type="button" class="on" data-s="all">All</button><button type="button" data-s="pump"><i class="sb pump"></i>pump.fun</button><button type="button" data-s="stonk"><i class="sb stonk"></i>StonkFun</button></div>
+    <label class="w-search tr-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tr-q" placeholder="Search name, ticker or address" autocomplete="off" aria-label="Search coins"></label>
+    <div class="tr-st" id="tr-st"><i class="hd"></i>Connecting</div>
+    <div class="tr-mt" id="tr-mt" role="tablist" aria-label="Lists"><button type="button" class="on" data-c="new">New pairs</button><button type="button" data-c="hot">Trending</button><button type="button" data-c="grad">Graduated</button></div>
+  </div>
+  <section class="pn tr-col" data-c="new" aria-label="New pairs"><div class="pn-h"><span>New pairs</span><em id="c-new">—</em></div><div class="tr-list" id="l-new"></div></section>
+  <section class="pn tr-col" data-c="hot" aria-label="Trending"><div class="pn-h"><span>Trending · 24h volume</span><em id="c-hot">—</em></div><div class="tr-list" id="l-hot"></div></section>
+  <section class="pn tr-col" data-c="grad" aria-label="Graduated"><div class="pn-h"><span>Graduated · PumpSwap</span><em id="c-grad">—</em></div><div class="tr-list" id="l-grad"></div></section>
+</main>
+<script src="/assets/js/core.js?v=10"></script>
+<script src="/assets/js/wallet.js?v=10"></script>
+<script src="/assets/js/stars.js?v=10"></script>
+<script src="/assets/js/anim.js?v=10"></script>
+<script src="/assets/js/trench.js?v=10"></script>
+</body>
+</html>
