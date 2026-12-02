@@ -6,7 +6,9 @@ const pools = new Map();
 async function topPool(mint) {
   const hit = pools.get(mint); if (hit && Date.now() - hit.at < 600000) return hit;
   const j = await L.getJSON(`${GT}/tokens/${mint}/pools?page=1`, 8000);
-  const p = j && j.data && j.data[0]; if (!p) throw new Error('no pool');
+  // the pool where the market really trades: most 24h volume (listed liquidity can be spoofed by spam pools)
+  const vol = x => +((x.attributes || {}).volume_usd || {}).h24 || 0;
+  const p = (j && j.data || []).slice().sort((x, y) => vol(y) - vol(x))[0]; if (!p) throw new Error('no pool');
   const a = p.attributes || {}, tx = a.transactions || {}, n = v => (v == null ? null : +v);
   const out = {
     at: Date.now(), address: a.address, reserve: n(a.reserve_in_usd),
