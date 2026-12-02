@@ -7,13 +7,21 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SOL = 'So11111111111111111111111111111111111111112';
   const USDC = { sym: 'USDC', dec: 6, mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' };
+  // a coin opened from the trenches (?mint=…) joins the list for this visit
+  const iniSvg = t => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#0b2a31"/><text x="24" y="30" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#8fb3bd">${String(t).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?'}</text></svg>`);
+  const qs = new URLSearchParams(location.search), qm = qs.get('mint');
+  if (qm && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(qm) && !MKTS.some(m => m.mint === qm)) {
+    const dec = Math.max(0, Math.min(12, parseInt(qs.get('dec'), 10) || 6));
+    MKTS.push({ sym: (qs.get('sym') || qm.slice(0, 4)).slice(0, 16), dec, name: (qs.get('name') || 'Memecoin').slice(0, 40), cat: 'Trenches', home: null, mint: qm, custom: true, img: /^https:\/\//.test(qs.get('img') || '') ? qs.get('img') : iniSvg(qs.get('sym') || qm) });
+  }
   const BY = Object.fromEntries(MKTS.map(m => [m.mint, m]));
   const SYM = Object.assign({ [USDC.mint]: 'USDC' }, Object.fromEntries(MKTS.map(m => [m.mint, m.sym])));
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const TFS = ['5m', '15m', '1h', '4h', '1d'], TSEC = { '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 };
-  let sel = BY[ls('wrld:sel')] ? ls('wrld:sel') : MKTS[0].mint, tf = TFS.includes(ls('wrld:tf')) ? ls('wrld:tf') : '1h';
+  let sel = qm && BY[qm] ? qm : BY[ls('wrld:sel')] && !BY[ls('wrld:sel')].custom ? ls('wrld:sel') : MKTS[0].mint, tf = TFS.includes(ls('wrld:tf')) ? ls('wrld:tf') : '1h';
   let side = 'buy', cat = 'All', query = '';
   const data = {};
+  MKTS.forEach(m => { if (m.custom) data[m.mint] = { mint: m.mint, name: m.name, icon: m.img, price: null, ch24: null, liq: null }; });
   const homeOf = m => m && m.home ? W.BYK[m.home] : null;
   const precFor = v => v >= 1 ? 2 : v >= .01 ? 4 : 6;
   const fmtP = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: precFor(v), maximumFractionDigits: precFor(v) });
@@ -88,7 +96,7 @@
   }
   function homeLine() {
     const e = homeOf(BY[sel]), el = $('h-home');
-    if (!e) { el.innerHTML = '<i class="hd on"></i>Crypto · 24/7'; return; }
+    if (!e) { el.innerHTML = BY[sel].custom ? '<i class="hd on"></i>Trenches · 24/7' : '<i class="hd on"></i>Crypto · 24/7'; return; }
     const s = W.state(e), now = Date.now();
     el.innerHTML = s.open ? `<i class="hd on"></i>${e.k} open · closes in ${W.dur(s.until - now)}` : `<i class="hd"></i>${e.k} ${s.lunch ? 'at lunch' : 'closed'} · <b>on Solana now</b>`;
     el.title = `${e.name}, ${e.city} ${W.hhmm(s.local)}`;
@@ -174,6 +182,7 @@
 
   // ---------- activity: buy and sell pressure, change over time, the pool ----------
   function drawStats(pool) {
+    const dd = data[sel]; if (BY[sel].custom && dd) { if (pool.change && pool.change.h24 != null) dd.ch24 = pool.change.h24; if (pool.reserve) dd.liq = pool.reserve; }
     const t = pool.tx && pool.tx.h24;
     if (t && (t.buys || t.sells)) {
       const b = t.buys / (t.buys + t.sells) * 100;
@@ -193,7 +202,10 @@
   let seen = new Set(), tradesFor = null, tab = 'trades';
   async function pullTrades() {
     const mint = sel;
-    try { const j = await api(`/api/trades?mint=${mint}`, 12000); if (sel !== mint) return; drawTrades(j.trades || [], tradesFor !== mint); tradesFor = mint; }
+    try {
+      const j = await api(`/api/trades?mint=${mint}`, 12000); if (sel !== mint) return; drawTrades(j.trades || [], tradesFor !== mint); tradesFor = mint;
+      const d = data[mint]; if (BY[mint].custom && d && j.trades && j.trades[0]) { d.prev = d.price; d.price = j.trades[0].price; drawWatch(); drawHead(); liveCandle(); }
+    }
     catch (e) { if (sel === mint && tradesFor !== mint) { $('p-trades').innerHTML = '<p class="tb-empty">Trades unavailable right now.</p>'; tradesFor = mint; } }
   }
   function drawTrades(list, fresh) {
@@ -275,16 +287,19 @@
   });
   amtIn.addEventListener('input', () => { amtIn.value = amtIn.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'); requote(); });
   let qT = 0, qSeq = 0, qEvery = 0;
+  // memecoins move several percent between quote and signature; stocks and majors do not
+  const slipBps = () => BY[sel].custom ? 300 : 50;
   const rowsQ = (o, mi, im, ro) => { $('k-out').textContent = o; $('k-min').textContent = mi; $('k-imp').textContent = im; $('k-route').textContent = ro; };
   function requote() { clearTimeout(qT); qT = setTimeout(quote, 340); }
   const rawAmt = p => { const a = parseFloat(amtIn.value); return a > 0 ? Math.round(a * Math.pow(10, p.pay.dec)) : 0; };
   async function quote() {
     clearTimeout(qEvery);
     const p = pair(), raw = rawAmt(p), seq = ++qSeq, ring = $('k-ring');
+    $('k-slip').textContent = (slipBps() / 100) + '%';
     if (!(raw >= 1)) { rowsQ('—', '—', '—', '—'); $('k-st').textContent = ''; ring.classList.remove('run'); return; }
     $('k-st').textContent = 'Quoting';
     try {
-      const j = await api(`/api/quote?in=${p.pay.mint}&out=${p.get.mint}&amount=${raw}`, 12000); if (seq !== qSeq) return;
+      const j = await api(`/api/quote?in=${p.pay.mint}&out=${p.get.mint}&amount=${raw}&slip=${slipBps()}`, 12000); if (seq !== qSeq) return;
       const k = Math.pow(10, p.get.dec);
       const route = (j.hops || []).length ? [SYM[j.hops[0].in] || j.hops[0].in.slice(0, 4), ...j.hops.map(h => SYM[h.out] || h.out.slice(0, 4))].filter((s, i, a) => s !== a[i - 1]).join(' → ') : '—';
       const outEl = $('k-out'), prev = outEl._v, v = +j.outAmount / k;
@@ -302,7 +317,7 @@
     if (!(raw >= 1)) return say('Enter an amount.');
     b.disabled = true; say('Building the swap…');
     try {
-      const j = await api(`/api/swap?in=${p.pay.mint}&out=${p.get.mint}&amount=${raw}&user=${wallet.address}`, 20000);
+      const j = await api(`/api/swap?in=${p.pay.mint}&out=${p.get.mint}&amount=${raw}&user=${wallet.address}&slip=${slipBps()}`, 20000);
       say('Confirm in your wallet…');
       const sig = await wallet.signAndSend(j.tx);
       say(`Sent · <a href="https://solscan.io/tx/${esc(sig)}" target="_blank" rel="noopener">${esc(sig.slice(0, 6))}…${esc(sig.slice(-4))} ↗</a>`);

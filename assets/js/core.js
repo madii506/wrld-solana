@@ -134,9 +134,9 @@ WRLD.feed = (() => {
 })();
 
 // ---------- nav: one source for every page; logo, six links, live clock, Trade button ----------
-const PAGES = [['/app', 'Terminal'], ['/markets', 'Markets'], ['/sessions', 'Sessions'], ['/world', 'World'], ['/privacy', 'Privacy'], ['/docs', 'Docs']];
+const PAGES = [['/app', 'Terminal'], ['/trenches', 'Trenches'], ['/markets', 'Markets'], ['/sessions', 'Sessions'], ['/world', 'World'], ['/privacy', 'Privacy'], ['/docs', 'Docs']];
 function navHTML(cur) {
-  return `<a class="brand" href="/" aria-label="WRLD home"><img src="/fav-64.png" alt="" width="26" height="26"><span>WRLD</span></a>` +
+  return `<a class="brand" href="/" aria-label="WRLD home"><span>WRLD</span></a>` +
     `<div class="links">${PAGES.map(([h, t]) => `<a href="${h}"${cur === h ? ' class="on"' : ''}>${t}</a>`).join('')}` +
     `<a class="m-only" href="/app">Open the terminal →</a></div>` +
     `<div class="right"><span class="clock"><span class="dotlive"></span><b>--:--:-- UTC</b></span>` +
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => { nav(); reveals(); decodes(
   const root = document.documentElement;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.remove('wiping'); return; }
   const w = document.createElement('div'); w.className = 'wipe'; w.setAttribute('aria-hidden', 'true');
-  w.innerHTML = '<div class="wp-in"><img src="/assets/img/logo-512.png" alt="" width="58" height="58"><span class="mono"></span></div>';
+  w.innerHTML = '<div class="wp-in"><b class="wp-wm">WRLD</b><span class="mono"></span></div>';
   document.body.appendChild(w);
   const label = w.querySelector('span');
   if (root.classList.contains('wiping')) {
