@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRLD</title>
+<meta name="description" content="The WRLD terminal: trade the world's markets on Solana. Live prices, real candles and trades, quotes across every pool, signed in your own wallet.">
+<meta name="theme-color" content="#020a0d">
+<meta property="og:title" content="WRLD">
+<meta property="og:description" content="Private trading on Solana. Worldwide markets, 24/7.">
+<meta property="og:image" content="https://wrld-solana.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrld-solana.vercel.app/og.jpg">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png?v=6">
+<link rel="apple-touch-icon" href="/fav-180.png?v=6">
+<link rel="stylesheet" href="/assets/css/w.css?v=8">
+</head>
+<body class="tt">
+<canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<main class="term" id="term">
+  <header class="t-top">
+    <a class="t-brand" href="/" aria-label="WRLD home"><img src="/fav-64.png?v=6" alt="" width="24" height="24"><span>WRLD</span></a>
+    <nav class="t-links" aria-label="Pages"><a class="on" href="/app">Terminal</a><a href="/markets">Markets</a><a href="/sessions">Sessions</a><a href="/world">World</a><a href="/privacy">Privacy</a><a href="/docs">Docs</a></nav>
+    <div class="t-net" aria-label="Solana network"><span><i class="hd on"></i>Solana</span><span>Slot <b id="n-slot">—</b></span><span>TPS <b id="n-tps">—</b></span><span>Epoch <b id="n-ep">—</b></span></div>
+    <div class="t-clock" id="t-clock">--:--:-- UTC</div>
+    <button class="btn sec sm wbtn" type="button" data-wallet>Connect</button>
+  </header>
+
+  <div class="t-tape" aria-label="Live prices"><div class="tp-track" id="tape"></div></div>
+
+  <section class="pn t-head" aria-label="Selected market">
+    <div class="h-id"><img id="h-ic" alt="" width="36" height="36"><div><b id="h-sym">—</b><small id="h-name">—</small></div></div>
+    <div class="h-px" id="h-px">—</div>
+    <div class="h-st">
+      <div><span>24h</span><b id="h-ch">—</b></div>
+      <div><span>24h high</span><b id="h-hi">—</b></div>
+      <div><span>24h low</span><b id="h-lo">—</b></div>
+      <div><span>24h volume</span><b id="h-vol">—</b></div>
+      <div><span>Liquidity</span><b id="h-liq">—</b></div>
+    </div>
+    <div class="h-home" id="h-home">—</div>
+  </section>
+
+  <section class="pn t-watch" aria-label="Markets">
+    <div class="pn-h"><span>Markets</span><em id="w-st">—</em></div>
+    <label class="w-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="w-q" placeholder="Search" autocomplete="off" aria-label="Search markets"></label>
+    <div class="w-cats" id="w-cats"></div>
+    <div class="w-list" id="w-list"></div>
+  </section>
+
+  <section class="pn t-chart" aria-label="Chart">
+    <div class="pn-h"><span id="c-h">Chart</span><div class="c-tf" id="c-tf"></div></div>
+    <div class="c-body" id="c-body"><div class="c-lw" id="c-lw"></div><div class="c-ohlc" id="c-ohlc"></div><i class="c-dot" id="c-dot"></i><div class="c-msg" id="c-msg">Loading</div></div>
+  </section>
+
+  <section class="pn t-tabs2" aria-label="Activity">
+    <div class="tb-h" role="tablist"><button type="button" class="on" data-tab="trades">Trades</button><button type="button" data-tab="bal">Balances</button><button type="button" data-tab="sess">Sessions</button><em id="tb-st"></em></div>
+    <div class="tb-b">
+      <div class="tb-p on" id="p-trades"></div>
+      <div class="tb-p" id="p-bal"></div>
+      <div class="tb-p" id="p-sess"><div class="ss-grid" id="ss-grid"></div></div>
+    </div>
+  </section>
+
+  <div class="t-right">
+    <section class="pn t-ticket" aria-label="Trade">
+      <div class="pn-h"><span>Trade</span><em><span id="k-st"></span><svg class="kring" id="k-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="bg" cx="8" cy="8" r="6"/><circle class="fg" cx="8" cy="8" r="6"/></svg></em></div>
+      <div class="tk">
+        <div class="tk-side"><button type="button" class="buy on" data-side="buy">Buy</button><button type="button" class="sell" data-side="sell">Sell</button></div>
+        <div class="tk-ty"><span>Market · best route on Solana</span><span id="k-bal"></span></div>
+        <label class="tk-in"><input id="k-amt" inputmode="decimal" autocomplete="off" value="1" aria-label="Amount"><span id="k-unit">SOL</span></label>
+        <div class="tk-q" id="k-q"></div>
+        <div class="tk-rows">
+          <div><span>You get</span><b id="k-out">—</b></div>
+          <div><span>Minimum</span><b id="k-min">—</b></div>
+          <div><span>Impact</span><b id="k-imp">—</b></div>
+          <div><span>Route</span><b id="k-route">—</b></div>
+        </div>
+        <button type="button" class="btn pri tk-go" id="k-go">Connect wallet</button>
+        <div class="tk-st" id="k-msg" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="pn t-stats" aria-label="Market activity">
+      <div class="pn-h"><span>Activity</span><em id="st-pool"></em></div>
+      <div class="st-b">
+        <div class="st-pr"><span><b class="up" id="st-buys">— buys</b><b class="down" id="st-sells">— sells</b></span><div class="st-bar"><i class="b" id="st-b" style="width:50%"></i><i class="s" id="st-s" style="width:50%"></i></div></div>
+        <div class="st-ch" id="st-ch"></div>
+        <div class="st-kv" id="st-kv"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/assets/js/core.js?v=8"></script>
+<script src="/assets/js/wallet.js?v=8"></script>
+<script src="/assets/js/stars.js?v=8"></script>
+<script src="/assets/js/anim.js?v=8"></script>
+<script src="/assets/vendor/lightweight-charts.js"></script>
+<script src="/assets/js/app.js?v=8"></script>
+</body>
+</html>
