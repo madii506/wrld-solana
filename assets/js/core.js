@@ -92,7 +92,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function px(v) {
   if (v == null || !isFinite(v)) return '—';
-  const a = Math.abs(v), d = a >= 1000 ? 2 : a >= 1 ? 2 : a >= .01 ? 4 : 6;
+  const a = Math.abs(v), d = a >= 1 ? 2 : a >= .01 ? 4 : a > 0 ? Math.min(12, Math.max(6, Math.ceil(-Math.log10(a)) + 2)) : 6;
   return '$' + v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function usd(v) {

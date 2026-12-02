@@ -23,7 +23,8 @@
   const data = {};
   MKTS.forEach(m => { if (m.custom) data[m.mint] = { mint: m.mint, name: m.name, icon: m.img, price: null, ch24: null, liq: null }; });
   const homeOf = m => m && m.home ? W.BYK[m.home] : null;
-  const precFor = v => v >= 1 ? 2 : v >= .01 ? 4 : 6;
+  // decimals that keep three significant digits on sub-cent memecoins (0.00000573, not 0.000006)
+  const precFor = v => { const a = Math.abs(v); return a >= 1 ? 2 : a >= .01 ? 4 : a > 0 ? Math.min(12, Math.max(6, Math.ceil(-Math.log10(a)) + 2)) : 6; };
   const fmtP = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: precFor(v), maximumFractionDigits: precFor(v) });
   const fmtA = v => !isFinite(v) ? '—' : v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : v >= 1 ? v.toFixed(4) : v >= .0001 ? v.toFixed(6) : v.toPrecision(3);
   const usdS = v => v == null || !isFinite(v) ? '—' : v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(2);
@@ -161,7 +162,7 @@
   function setChart(d, anim) {
     if (!cs) return;
     const p = precFor(d.candles[d.candles.length - 1].c);
-    cs.applyOptions({ priceFormat: { type: 'price', precision: p, minMove: Math.pow(10, -p) } });
+    cs.applyOptions({ priceFormat: { type: 'custom', minMove: Math.pow(10, -p), formatter: v => (v < 0 ? '' : v.toFixed(p)) } });   // no negative prices on the axis
     cs.setData(d.candles.map(c => ({ time: c.t, open: c.o, high: c.h, low: c.l, close: c.c })));
     vs.setData(d.candles.map(c => ({ time: c.t, value: c.v, color: c.c >= c.o ? 'rgba(111,240,181,.3)' : 'rgba(255,125,138,.3)' })));
     const L = d.candles[d.candles.length - 1]; last = { time: L.t, open: L.o, high: L.h, low: L.l, close: L.c };
