@@ -7,8 +7,9 @@ module.exports = async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), g = k => u.searchParams.get(k);
     const inM = g('in'), outM = g('out'), amt = g('amount'), user = g('user');
+    const slip = Math.max(10, Math.min(1500, parseInt(g('slip'), 10) || 50));   // basis points; memecoins need more room than stocks
     if (![inM, outM, user].every(v => OK.test(v || '')) || !/^\d{1,20}$/.test(amt || '') || amt === '0') return L.send(res, 400, { error: 'in, out, amount and user are required' });
-    const q = await L.getJSON(`${L.JUP}/swap/v1/quote?inputMint=${inM}&outputMint=${outM}&amount=${amt}&slippageBps=50`, 9000);
+    const q = await L.getJSON(`${L.JUP}/swap/v1/quote?inputMint=${inM}&outputMint=${outM}&amount=${amt}&slippageBps=${slip}`, 9000);
     if (!q || !q.outAmount) throw new Error('No route for this amount');
     const r = await L.fetchT(`${L.JUP}/swap/v1/swap`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
       quoteResponse: q, userPublicKey: user, wrapAndUnwrapSol: true, dynamicComputeUnitLimit: true,
