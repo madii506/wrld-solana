@@ -134,15 +134,15 @@ WRLD.feed = (() => {
 })();
 
 // ---------- nav: one source for every page; logo, six links, live clock, Trade button ----------
-const PAGES = [['/markets', 'Markets'], ['/trade', 'Trade'], ['/sessions', 'Sessions'], ['/world', 'World'], ['/privacy', 'Privacy'], ['/docs', 'Docs']];
+const PAGES = [['/app', 'Terminal'], ['/markets', 'Markets'], ['/sessions', 'Sessions'], ['/world', 'World'], ['/privacy', 'Privacy'], ['/docs', 'Docs']];
 function navHTML(cur) {
   return `<a class="brand" href="/" aria-label="WRLD home"><img src="/fav-64.png" alt="" width="26" height="26"><span>WRLD</span></a>` +
     `<div class="links">${PAGES.map(([h, t]) => `<a href="${h}"${cur === h ? ' class="on"' : ''}>${t}</a>`).join('')}` +
-    `<a class="m-only" href="/trade">Trade now →</a></div>` +
+    `<a class="m-only" href="/app">Open the terminal →</a></div>` +
     `<div class="right"><span class="clock"><span class="dotlive"></span><b>--:--:-- UTC</b></span>` +
     `<a class="x-btn" data-x target="_blank" rel="noopener" aria-label="WRLD on X">𝕏</a>` +
     `<button class="btn sec sm wbtn" type="button" data-wallet>Connect</button>` +
-    `<a class="btn pri sm tbtn" href="/trade">Trade <span class="arr">→</span></a></div>` +
+    `<a class="btn pri sm tbtn" href="/app">Trade <span class="arr">→</span></a></div>` +
     `<button class="menu" type="button" aria-label="Menu"><i></i><i></i><i></i></button>`;
 }
 function nav() {
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => { nav(); reveals(); decodes(
   try { sessionStorage.removeItem('wrld:wipe'); } catch (e) {}
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest('a[href]'); if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const a = e.target.closest('a[href]'); if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-nowipe')) return;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || /\.(png|jpe?g|webp|zip|pdf|ico)$/i.test(u.pathname)) return;
     if (u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') && u.search === location.search) return;   // same page: hash links just scroll
