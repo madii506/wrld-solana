@@ -1,21 +1,22 @@
-// real price history for a market: hourly candles from its most liquid Solana pool, via GeckoTerminal. Cached 5 min.
+// real candles for a market: OHLCV from its most liquid Solana pool via GeckoTerminal, plus that pool's 24h stats.
+// tf = 5m | 15m | 1h | 4h | 1d. Cached briefly per market and timeframe.
 const L = require('./_lib');
-const OK = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const GT = 'https://api.geckoterminal.com/api/v2/networks/solana';
+const { GT, OK, topPool } = require('./_gt');
+const TF = { '5m': ['minute', 5, 60000], '15m': ['minute', 15, 90000], '1h': ['hour', 1, 120000], '4h': ['hour', 4, 300000], '1d': ['day', 1, 600000] };
 const cache = new Map();
 module.exports = async (req, res) => {
-  const mint = new URL(req.url, 'http://x').searchParams.get('mint');
+  const u = new URL(req.url, 'http://x'), mint = u.searchParams.get('mint'), tf = TF[u.searchParams.get('tf')] ? u.searchParams.get('tf') : '1h';
   if (!OK.test(mint || '')) return L.send(res, 400, { error: 'mint required' });
+  const key = mint + tf, [frame, agg, ttl] = TF[tf];
   try {
-    const hit = cache.get(mint); if (hit && Date.now() - hit.at < 300000) return L.send(res, 200, hit, 'public, s-maxage=300, stale-while-revalidate=600');
-    const pools = await L.getJSON(`${GT}/tokens/${mint}/pools?page=1`, 8000);
-    const top = pools && pools.data && pools.data[0]; if (!top) throw new Error('no pool');
-    const pool = top.attributes.address;
-    const o = await L.getJSON(`${GT}/pools/${pool}/ohlcv/hour?aggregate=1&limit=72&currency=usd&token=${mint}`, 8000);
-    const list = (o && o.data && o.data.attributes && o.data.attributes.ohlcv_list || []).map(c => [c[0] * 1000, +c[4]]).filter(c => c[1] > 0).sort((a, b) => a[0] - b[0]);
-    if (list.length < 2) throw new Error('no history');
-    const out = { mint, pool, dex: (top.relationships && top.relationships.dex && top.relationships.dex.data && top.relationships.dex.data.id) || null, points: list, at: Date.now() };
-    cache.set(mint, out);
-    L.send(res, 200, out, 'public, s-maxage=300, stale-while-revalidate=600');
+    const hit = cache.get(key); if (hit && Date.now() - hit.at < ttl) return L.send(res, 200, hit, `public, s-maxage=${ttl / 1000}, stale-while-revalidate=${ttl / 500}`);
+    const pool = await topPool(mint);
+    const o = await L.getJSON(`${GT}/pools/${pool.address}/ohlcv/${frame}?aggregate=${agg}&limit=200&currency=usd&token=${mint}`, 9000);
+    const candles = (o && o.data && o.data.attributes && o.data.attributes.ohlcv_list || [])
+      .map(c => ({ t: c[0], o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +c[5] })).filter(c => c.c > 0).sort((a, b) => a.t - b.t);
+    if (candles.length < 2) throw new Error('no history');
+    const out = { mint, tf, candles, points: candles.map(c => [c.t * 1000, c.c]), pool: { address: pool.address, reserve: pool.reserve, volume: pool.volume, change: pool.change, tx: pool.tx }, at: Date.now() };
+    cache.set(key, out);
+    L.send(res, 200, out, `public, s-maxage=${ttl / 1000}, stale-while-revalidate=${ttl / 500}`);
   } catch (e) { L.send(res, 502, { error: String(e.message || e) }); }
 };
